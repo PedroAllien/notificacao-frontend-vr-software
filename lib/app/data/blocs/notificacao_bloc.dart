@@ -21,7 +21,6 @@ class NotificacaoBloc extends Bloc<NotificacaoEvent, NotificacaoState> {
        _webSocketService = webSocketService,
        super(const NotificacaoListState(notificacoes: [])) {
     on<EnviarNotificacaoEvent>(_onEnviarNotificacao);
-    on<ConsultarStatusEvent>(_onConsultarStatus);
     on<AtualizarStatusNotificacaoEvent>(_onAtualizarStatus);
     on<ConectarWebSocketEvent>(_onConectarWebSocket);
     on<DesconectarWebSocketEvent>(_onDesconectarWebSocket);
@@ -83,33 +82,6 @@ class NotificacaoBloc extends Bloc<NotificacaoEvent, NotificacaoState> {
       // Nota: O status será atualizado automaticamente via WebSocket
     } catch (e) {
       emit(NotificacaoError(message: 'Erro ao enviar notificação: $e'));
-    }
-  }
-
-  Future<void> _onConsultarStatus(
-    ConsultarStatusEvent event,
-    Emitter<NotificacaoState> emit,
-  ) async {
-    try {
-      final notificacaoAtualizada = await _repository
-          .consultarStatusNotificacao(event.mensagemId);
-
-      if (notificacaoAtualizada != null) {
-        final index = _notificacoes.indexWhere(
-          (n) => n.mensagemId == event.mensagemId,
-        );
-        if (index != -1) {
-          _notificacoes[index] = notificacaoAtualizada;
-          emit(
-            NotificacaoListState(
-              notificacoes: List.from(_notificacoes),
-              isPollingActive: true,
-            ),
-          );
-        }
-      }
-    } catch (e) {
-      // Não emitir erro para falhas de polling, apenas continua
     }
   }
 
